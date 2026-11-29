@@ -101,7 +101,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .preloader-inner { position: relative; text-align: center; animation: preloaderIn 1s var(--ease-ios); }
 .preloader-wordmark {
-  font-family: 'Italiana', 'Playfair Display', serif;
+  font-family: 'Bodoni Moda', 'Playfair Display', serif;
   font-size: clamp(1.9rem, 6vw, 2.8rem); letter-spacing: .08em;
   text-transform: uppercase; color: var(--pearl);
   text-shadow: 0 0 44px rgba(186,216,225,.22);
@@ -202,7 +202,7 @@ nav#navbar.scrolled {
 .nav-inner { max-width: 1700px; margin: 0 auto; padding: 0 2rem; display: flex; align-items: center; gap: 1.5rem; }
 .nav-brand { display: flex; align-items: center; gap: .85rem; flex-shrink: 0; }
 .nav-brand-text { display: flex; flex-direction: column; line-height: 1.25; }
-.nav-brand-text strong { font-family: 'Italiana', 'Playfair Display', serif; font-size: .98rem; font-weight: 400; letter-spacing: .1em; }
+.nav-brand-text strong { font-family: 'Bodoni Moda', 'Playfair Display', serif; font-size: .98rem; font-weight: 400; letter-spacing: .1em; }
 .nav-brand-text span { font-size: .58rem; letter-spacing: .2em; text-transform: uppercase; color: var(--fern); }
 .nav-links { display: flex; gap: 2.4rem; margin: 0 auto; }
 .nav-links a { font-size: .68rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-soft); transition: color .3s; }
@@ -277,17 +277,18 @@ nav#navbar.scrolled {
 }
 /* Masthead lockup mirrors the weekly-newsletter header:
    spaced sans caps "KELLY & WILL" + script "are", then the
-   "SOLD ON AMELIA ISLAND.com" wordmark in Italiana display caps. */
+   "SOLD ON AMELIA ISLAND.com" wordmark in Bodoni Moda display caps — a free
+   stand-in for Black Mango, the face Kelly uses for the web address. */
 .masthead-names { font-size: clamp(1.3rem, 2.6vw, 1.9rem); letter-spacing: .3em; text-transform: uppercase; font-weight: 300; color: var(--pearl); display: block; }
 .masthead-amp { font-weight: 300; letter-spacing: 0; }
 .masthead-are { font-family: 'Great Vibes', cursive; text-transform: none; letter-spacing: 0; font-size: 1.25em; color: var(--fern); margin-left: .25em; }
 .masthead-title {
-  font-family: 'Italiana', 'Playfair Display', serif;
+  font-family: 'Bodoni Moda', 'Playfair Display', serif;
   font-size: clamp(3.2rem, 8.5vw, 7.6rem); font-weight: 400; line-height: 1.02;
   letter-spacing: .015em; text-transform: uppercase;
   margin: .8rem 0 1.4rem; text-shadow: 0 20px 60px rgba(0,0,0,.5);
 }
-.masthead-dot { font-family: 'Playfair Display', serif; color: var(--fern); font-size: .34em; font-weight: 500; letter-spacing: .04em; text-transform: lowercase; vertical-align: .1em; margin-left: .1em; }
+.masthead-dot { font-family: 'Bodoni Moda', 'Playfair Display', serif; color: var(--fern); font-size: .34em; font-weight: 500; letter-spacing: .04em; text-transform: lowercase; vertical-align: .1em; margin-left: .1em; }
 .masthead-tag { font-size: .72rem; letter-spacing: .26em; text-transform: uppercase; color: var(--ink-soft); }
 
 .hero-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 460px)); gap: 1.2rem; }
