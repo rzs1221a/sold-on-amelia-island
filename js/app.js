@@ -66,11 +66,32 @@ async function submitLead(type, lead) {
   }
 }
 
-/* ---------- Preloader ---------- */
-window.addEventListener('load', () => {
-  setTimeout(() => document.getElementById('preloader').classList.add('done'), 900);
-});
-setTimeout(() => document.getElementById('preloader').classList.add('done'), 3200); // failsafe
+/* ---------- Image CDN helpers ----------
+   imgURL / HERO_W are defined inline in index.html's <head> so the hero can
+   use them before this file loads. Fallbacks keep app.js safe on its own. */
+const imgURL = window.imgURL || (src => src);
+const HERO_W = window.HERO_W || 1920;
+// Full-screen lightbox photos: the screen's real pixel width, capped at the
+// 2048px the MLS originals are exported at.
+const lightboxW = () => Math.min(2048, Math.ceil(window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) / 256) * 256);
+// Responsive <img> for a CMS photo path.
+function setResponsiveImg(img, src, sizes, widths = [800, 1280, 1920]) {
+  if (!img || !src) return;
+  img.src = imgURL(src, widths[Math.min(1, widths.length - 1)]);
+  if (src === imgURL(src, 1)) { img.removeAttribute('srcset'); return; } // not a CDN-able path
+  img.srcset = widths.map(w => `${imgURL(src, w)} ${w}w`).join(', ');
+  img.sizes = sizes;
+}
+
+/* ---------- Preloader ----------
+   Lifts once the document is parsed rather than on window "load": "load"
+   waits for every image on the page, which on a slow phone held the brand
+   screen over the content for seconds. */
+const liftPreloader = () => document.getElementById('preloader').classList.add('done');
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => setTimeout(liftPreloader, 700), { once: true });
+} else setTimeout(liftPreloader, 700);
+setTimeout(liftPreloader, 2500); // failsafe
 
 /* ---------- Scroll: progress bar, navbar, depth ---------- */
 const navbar = document.getElementById('navbar');
@@ -747,7 +768,7 @@ const Lightbox = (() => {
   function preloadAround(i) {
     [i - 1, i + 1].forEach(n => {
       const p = photos[(n + photos.length) % photos.length];
-      if (p) { const im = new Image(); im.src = p.image; }
+      if (p) { const im = new Image(); im.src = imgURL(p.image, lightboxW(), 82); }
     });
   }
 
@@ -756,7 +777,7 @@ const Lightbox = (() => {
     idx = (i + photos.length) % photos.length;
     const ph = photos[idx];
     const apply = () => {
-      imgEl.src = ph.image;
+      imgEl.src = imgURL(ph.image, lightboxW(), 82);
       imgEl.alt = ph.alt || title;
       el.classList.remove('swapping');
     };
@@ -815,7 +836,7 @@ const Lightbox = (() => {
     title = listingTitle || '';
     railEl.innerHTML = photos.map((ph, i) => `
       <button type="button" class="interactive${i === 0 ? ' active' : ''}" aria-label="Photo ${i + 1} of ${photos.length}">
-        <img src="${esc(ph.image)}" alt="" loading="lazy" decoding="async">
+        <img src="${esc(imgURL(ph.image, 240, 65))}" alt="" loading="lazy" decoding="async">
       </button>`).join('');
     railEl.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => render(i)));
     const many = photos.length > 1;
@@ -947,7 +968,7 @@ window.addEventListener('load', () => FeaturedDescClamp.check());
       const dots = document.getElementById('heroDots');
       if (wrap && dots) {
         wrap.innerHTML = slideList.map((s, i) =>
-          `<div class="hero-slide${i === 0 ? ' active' : ''}" role="img" aria-label="${esc(s.alt || '')}" style="background-image:url('${esc(s.image)}')"></div>`
+          `<div class="hero-slide${i === 0 ? ' active' : ''}" role="img" aria-label="${esc(s.alt || '')}" style="background-image:url('${esc(imgURL(s.image, HERO_W))}')"></div>`
         ).join('');
         dots.innerHTML = '';
         rebuildHeroSlides();
@@ -973,7 +994,7 @@ window.addEventListener('load', () => FeaturedDescClamp.check());
         // Optional real headshot replaces the monogram.
         const portrait = card.querySelector('.duo-portrait');
         if (portrait && a.photo) {
-          portrait.style.backgroundImage = `url('${a.photo}')`;
+          portrait.style.backgroundImage = `url('${imgURL(a.photo, 800)}')`;
           portrait.style.backgroundSize = 'cover';
           portrait.style.backgroundPosition = 'center';
           const initial = portrait.querySelector('.duo-initial');
@@ -1000,7 +1021,7 @@ window.addEventListener('load', () => FeaturedDescClamp.check());
         if (a.photo) {
           route.photo = a.photo;
           const heroAvatar = document.querySelector(`.hero-card-avatar.${key === 'kelly' ? 'kelly' : 'will'} img`);
-          if (heroAvatar) heroAvatar.src = a.photo;
+          if (heroAvatar) heroAvatar.src = imgURL(a.photo, 160, 80);
         }
       }
     });
@@ -1029,11 +1050,13 @@ window.addEventListener('load', () => FeaturedDescClamp.check());
     const echo = document.getElementById('featuredPhotoEcho');
     const setBackdrop = src => {
       if (!src) return;
-      if (backdrop) backdrop.style.backgroundImage = `url('${src}')`;
-      if (echo) echo.style.backgroundImage = `url('${src}')`;
+      // Both are heavily blurred, so a small copy is indistinguishable.
+      const small = imgURL(src, 480, 60);
+      if (backdrop) backdrop.style.backgroundImage = `url('${small}')`;
+      if (echo) echo.style.backgroundImage = `url('${small}')`;
     };
     if (main && gallery.length) {
-      main.src = gallery[0].image;
+      setResponsiveImg(main, gallery[0].image, '(min-width: 1024px) 60vw, 100vw');
       main.alt = gallery[0].alt || d.title || main.alt;
       setBackdrop(gallery[0].image);
     }
@@ -1048,7 +1071,7 @@ window.addEventListener('load', () => FeaturedDescClamp.check());
       const slide = dir ?? (i === currentPhoto ? 0 : i > currentPhoto ? 1 : -1);
       currentPhoto = i;
       const apply = () => {
-        main.src = ph.image;
+        setResponsiveImg(main, ph.image, '(min-width: 1024px) 60vw, 100vw');
         main.alt = ph.alt || d.title || '';
         setBackdrop(ph.image);
         if (frame) frame.classList.remove('swapping');
@@ -1084,7 +1107,7 @@ window.addEventListener('load', () => FeaturedDescClamp.check());
         strip.innerHTML = gallery.map((ph, i) => `
           <button class="featured-thumb${i === 0 ? ' active' : ''} interactive" type="button"
             aria-label="View photo ${i + 1} of ${gallery.length}">
-            <img src="${esc(ph.image)}" alt="" loading="lazy" decoding="async">
+            <img src="${esc(imgURL(ph.image, 240, 65))}" alt="" loading="lazy" decoding="async">
           </button>`).join('');
         strip.hidden = false;
         strip.querySelectorAll('.featured-thumb').forEach((btn, i) => {
@@ -1140,7 +1163,7 @@ window.addEventListener('load', () => FeaturedDescClamp.check());
     grid.innerHTML = d.cards.map((c, i) => `
       <a class="listing-card glass-dark interactive reveal${i ? ' delay-' + (i * 100) : ''}" href="${esc(c.link)}" target="_blank" rel="noopener">
         <div class="listing-img">
-          <img src="${esc(c.image)}" alt="${esc(c.title)} listings" width="1000" height="667" loading="lazy" decoding="async">
+          <img src="${esc(imgURL(c.image, 800))}" srcset="${esc(imgURL(c.image, 600))} 600w, ${esc(imgURL(c.image, 1000))} 1000w" sizes="(min-width: 900px) 33vw, 100vw" alt="${esc(c.title)} listings" width="1000" height="667" loading="lazy" decoding="async">
           <span class="listing-tag">${esc(c.tag)}</span>
         </div>
         <div class="listing-info">
@@ -1177,7 +1200,7 @@ window.addEventListener('load', () => FeaturedDescClamp.check());
     if (grid && Array.isArray(d.tiles)) {
       grid.innerHTML = d.tiles.map((t, i) => `
         <a class="area-tile interactive reveal${i ? ' delay-' + Math.min(i * 100, 300) : ''}" href="${esc(t.link)}" target="_blank" rel="noopener">
-          <div class="area-bg" style="background-image:url('${esc(t.image)}')"></div>
+          <div class="area-bg" style="background-image:url('${esc(imgURL(t.image, 900))}')"></div>
           <div class="area-label"><h3 class="serif">${esc(t.name)}</h3><span>${esc(t.blurb)}</span></div>
         </a>`).join('');
       reobserveReveals(grid);
