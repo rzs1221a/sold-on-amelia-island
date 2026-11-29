@@ -23,6 +23,13 @@ to = "/.netlify/functions/lead-submit"
 status = 200
 force = true
 
+# Newsletter signups → emailed to Kelly (see netlify/functions/newsletter-subscribe.ts).
+[[redirects]]
+from = "/api/newsletter"
+to = "/.netlify/functions/newsletter-subscribe"
+status = 200
+force = true
+
 # Proxy BoldTrail property-alert email links through to the BoldTrail-served
 # host so they resolve on this domain instead of 404ing. These must stay
 # above any future catch-all redirect since Netlify matches top-down.
