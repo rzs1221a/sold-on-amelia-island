@@ -35,9 +35,41 @@
        Great Vibes, Italiana. Add a weight here before using it in CSS. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;600;700;800&family=Great+Vibes&family=Italiana&display=swap" rel="stylesheet">
+  <!-- Loaded without blocking first paint: the preloader covers the page while
+       the fonts arrive, and display=swap already allows a fallback face. -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;600;700;800&family=Great+Vibes&family=Italiana&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;600;700;800&family=Great+Vibes&family=Italiana&display=swap"></noscript>
 
-  <link rel="preload" as="image" href="./assets/img/area-amelia-stock-shoot-093a-v2.jpg">
+  <script>
+    /* IMAGE CDN — every local photo is served through Netlify Image CDN, resized
+       to roughly the size it is displayed at and re-encoded (AVIF/WebP) for the
+       visitor's browser. The originals in /assets stay untouched, so photos
+       uploaded through /admin keep working with no extra step. Local dev needs
+       `netlify dev` for /.netlify/images to resolve.
+       imgURL(src, width[, quality]) leaves non-/assets URLs (and URLs that
+       already point at the CDN) unchanged, so it is safe to call twice. */
+    window.imgURL = function (src, w, q) {
+      if (!src) return src;
+      var p = String(src).replace(/^\.\//, '/');
+      if (p.indexOf('/assets/') !== 0) return src;
+      return '/.netlify/images?url=' + encodeURIComponent(p) + '&w=' + w + '&q=' + (q || 72);
+    };
+    // Hero photos are background-size: cover across a full-height hero, so a
+    // portrait phone needs one ~1.5x the screen HEIGHT wide. DPR capped at 1.5:
+    // the scrim and slow drift hide anything sharper.
+    window.HERO_W = (function () {
+      var need = Math.max(innerWidth, innerHeight * 1.5) * Math.min(window.devicePixelRatio || 1, 1.5);
+      var steps = [960, 1280, 1600, 1920, 2560];
+      for (var i = 0; i < steps.length; i++) if (steps[i] >= need) return steps[i];
+      return 2560;
+    })();
+    (function () {
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'image'; l.fetchPriority = 'high';
+      l.href = imgURL('/assets/img/area-amelia-stock-shoot-093a-v2.jpg', HERO_W);
+      document.head.appendChild(l);
+    })();
+  </script>
   <link rel="stylesheet" href="./css/site.css">
 
   <!-- Structured data: one entity graph — the team (#organization), the site
@@ -222,11 +254,22 @@
          rotation on wide screens (and from hero.json via each slide's
          "desktop" flag). -->
     <div class="hero-slides" id="heroSlides">
-      <div class="hero-slide active" style="background-image:url('./assets/img/area-amelia-stock-shoot-093a-v2.jpg')"></div>
-      <div class="hero-slide" data-mobile-only style="background-image:url('./assets/img/area-getmedia-17-v2.jpg')"></div>
-      <div class="hero-slide" data-mobile-only style="background-image:url('./assets/img/area-winter-horseback-riding-v2.jpg')"></div>
-      <div class="hero-slide" data-mobile-only style="background-image:url('./assets/img/area-img-2932-v2.jpg')"></div>
+      <div class="hero-slide active" data-bg="/assets/img/area-amelia-stock-shoot-093a-v2.jpg"></div>
+      <div class="hero-slide" data-mobile-only data-bg="/assets/img/area-getmedia-17-v2.jpg"></div>
+      <div class="hero-slide" data-mobile-only data-bg="/assets/img/area-winter-horseback-riding-v2.jpg"></div>
+      <div class="hero-slide" data-mobile-only data-bg="/assets/img/area-img-2932-v2.jpg"></div>
     </div>
+    <script>
+      // Apply hero photos at their CDN size. Wide screens skip the soft
+      // mobile-only slides so their bytes are never fetched.
+      (function () {
+        var wide = matchMedia('(min-width: 1024px)').matches;
+        document.querySelectorAll('#heroSlides .hero-slide[data-bg]').forEach(function (el) {
+          if (wide && el.hasAttribute('data-mobile-only')) return;
+          el.style.backgroundImage = "url('" + imgURL(el.getAttribute('data-bg'), HERO_W) + "')";
+        });
+      })();
+    </script>
     <div class="hero-scrim"></div>
 
     <div class="hero-content">
@@ -238,7 +281,7 @@
 
       <div class="hero-cards reveal delay-200">
         <button class="hero-card interactive" onclick="openFlow('seller')">
-          <div class="hero-card-avatar will"><img src="./assets/img/will-henderson-v2.jpg" alt="Will Henderson" width="52" height="52"></div>
+          <div class="hero-card-avatar will"><img src="/.netlify/images?url=%2Fassets%2Fimg%2Fwill-henderson-v2.jpg&amp;w=160&amp;q=80" alt="Will Henderson" width="52" height="52"></div>
           <div class="hero-card-body">
             <span class="hero-card-kicker">Thinking of Selling?</span>
             <span class="hero-card-title serif">What's my home worth?</span>
@@ -247,7 +290,7 @@
           <span class="hero-card-arrow" aria-hidden="true">&rarr;</span>
         </button>
         <button class="hero-card interactive" onclick="openFlow('buyer')">
-          <div class="hero-card-avatar kelly"><img src="./assets/img/kelly-marine-v2.jpg" alt="Kelly Marine" width="52" height="52"></div>
+          <div class="hero-card-avatar kelly"><img src="/.netlify/images?url=%2Fassets%2Fimg%2Fkelly-marine-v2.jpg&amp;w=160&amp;q=80" alt="Kelly Marine" width="52" height="52"></div>
           <div class="hero-card-body">
             <span class="hero-card-kicker">Looking to Purchase?</span>
             <span class="hero-card-title serif">Find my coastal home</span>
@@ -337,7 +380,7 @@
     <!-- Ambient glow: a blurred copy of whichever listing photo is on display,
          so the section reads as lit by the home itself. Kept in sync with the
          main photo by js/app.js. -->
-    <div class="featured-backdrop" id="featuredBackdrop" aria-hidden="true" style="background-image:url('./assets/img/65860-edgewater-drive/01.jpg')"></div>
+    <div class="featured-backdrop" id="featuredBackdrop" aria-hidden="true" style="background-image:url('/.netlify/images?url=%2Fassets%2Fimg%2F65860-edgewater-drive%2F01.jpg&amp;w=480&amp;q=60')"></div>
     <div class="featured-inner glass-dark reveal">
       <div class="featured-media">
         <!-- The frame is locked to the photos' native 3:2 and the image is
@@ -347,8 +390,8 @@
             <!-- Blurred echo of the same photo fills the frame behind the sharp
                  contained image, so letterboxed space reads as the photo's own
                  light bleeding out instead of empty dark bars. -->
-            <span class="featured-photo-echo" id="featuredPhotoEcho" aria-hidden="true" style="background-image:url('./assets/img/65860-edgewater-drive/01.jpg')"></span>
-            <img src="./assets/img/65860-edgewater-drive/01.jpg" alt="Front elevation of 65860 Edgewater Drive with two-car garage" width="1631" height="1028" loading="lazy" decoding="async" id="featuredMainPhoto">
+            <span class="featured-photo-echo" id="featuredPhotoEcho" aria-hidden="true" style="background-image:url('/.netlify/images?url=%2Fassets%2Fimg%2F65860-edgewater-drive%2F01.jpg&amp;w=480&amp;q=60')"></span>
+            <img src="/.netlify/images?url=%2Fassets%2Fimg%2F65860-edgewater-drive%2F01.jpg&amp;w=1280&amp;q=72" srcset="/.netlify/images?url=%2Fassets%2Fimg%2F65860-edgewater-drive%2F01.jpg&amp;w=800&amp;q=72 800w, /.netlify/images?url=%2Fassets%2Fimg%2F65860-edgewater-drive%2F01.jpg&amp;w=1280&amp;q=72 1280w, /.netlify/images?url=%2Fassets%2Fimg%2F65860-edgewater-drive%2F01.jpg&amp;w=1920&amp;q=72 1920w" sizes="(min-width: 1024px) 60vw, 100vw" alt="Front elevation of 65860 Edgewater Drive with two-car garage" width="1631" height="1028" loading="lazy" decoding="async" id="featuredMainPhoto">
             <span class="featured-expand" aria-hidden="true">View all photos</span>
           </button>
           <!-- Unhidden by JS once the gallery has more than one photo. -->
@@ -400,7 +443,7 @@
 
     <div class="collection-grid" data-listings-fallback>
       <a class="listing-card glass-dark interactive reveal" href="https://ameliaisland.heymannwilliams.com/search" target="_blank" rel="noopener">
-        <div class="listing-img"><img src="./assets/img/area-getmedia-17-v2.jpg" alt="Aerial view of beach homes along the Amelia Island shoreline" width="1024" height="681" loading="lazy" decoding="async"><span class="listing-tag">On Island</span></div>
+        <div class="listing-img"><img src="/.netlify/images?url=%2Fassets%2Fimg%2Farea-getmedia-17-v2.jpg&amp;w=800&amp;q=72" srcset="/.netlify/images?url=%2Fassets%2Fimg%2Farea-getmedia-17-v2.jpg&amp;w=600&amp;q=72 600w, /.netlify/images?url=%2Fassets%2Fimg%2Farea-getmedia-17-v2.jpg&amp;w=1000&amp;q=72 1000w" sizes="(min-width: 900px) 33vw, 100vw" alt="Aerial view of beach homes along the Amelia Island shoreline" width="1024" height="681" loading="lazy" decoding="async"><span class="listing-tag">On Island</span></div>
         <div class="listing-info">
           <div class="listing-price serif">On Island</div>
           <div class="listing-addr">Amelia Island · Fernandina Beach</div>
@@ -408,7 +451,7 @@
         </div>
       </a>
       <a class="listing-card glass-dark interactive reveal delay-100" href="https://ameliaisland.heymannwilliams.com/search" target="_blank" rel="noopener">
-        <div class="listing-img"><img src="./assets/img/area-amelia-island-plantation-v2.jpg" alt="Aerial view of Amelia Island Plantation — resort, golf greens, marsh oaks, and the oceanfront" width="1024" height="559" loading="lazy" decoding="async"><span class="listing-tag">AIP</span></div>
+        <div class="listing-img"><img src="/.netlify/images?url=%2Fassets%2Fimg%2Farea-amelia-island-plantation-v2.jpg&amp;w=800&amp;q=72" srcset="/.netlify/images?url=%2Fassets%2Fimg%2Farea-amelia-island-plantation-v2.jpg&amp;w=600&amp;q=72 600w, /.netlify/images?url=%2Fassets%2Fimg%2Farea-amelia-island-plantation-v2.jpg&amp;w=1000&amp;q=72 1000w" sizes="(min-width: 900px) 33vw, 100vw" alt="Aerial view of Amelia Island Plantation — resort, golf greens, marsh oaks, and the oceanfront" width="1024" height="559" loading="lazy" decoding="async"><span class="listing-tag">AIP</span></div>
         <div class="listing-info">
           <div class="listing-price serif">Amelia Island Plantation</div>
           <div class="listing-addr">Omni Amelia Island · Golf &amp; Club Communities</div>
@@ -416,7 +459,7 @@
         </div>
       </a>
       <a class="listing-card glass-dark interactive reveal delay-200" href="https://ameliaisland.heymannwilliams.com/search" target="_blank" rel="noopener">
-        <div class="listing-img"><img src="./assets/img/area-getmedia-06.jpg" alt="Dock over calm marsh water in Nassau County" width="900" height="600" loading="lazy" decoding="async"><span class="listing-tag">Nassau County</span></div>
+        <div class="listing-img"><img src="/.netlify/images?url=%2Fassets%2Fimg%2Farea-getmedia-06.jpg&amp;w=800&amp;q=72" srcset="/.netlify/images?url=%2Fassets%2Fimg%2Farea-getmedia-06.jpg&amp;w=600&amp;q=72 600w, /.netlify/images?url=%2Fassets%2Fimg%2Farea-getmedia-06.jpg&amp;w=1000&amp;q=72 1000w" sizes="(min-width: 900px) 33vw, 100vw" alt="Dock over calm marsh water in Nassau County" width="900" height="600" loading="lazy" decoding="async"><span class="listing-tag">Nassau County</span></div>
         <div class="listing-info">
           <div class="listing-price serif">Nassau County</div>
           <div class="listing-addr">Yulee · Wildlight · Marsh &amp; Acreage</div>
@@ -429,7 +472,7 @@
   <!-- ============ SPLIT PATHWAYS BANNER ============ -->
   <section class="pathways-banner">
     <button class="pathway sell interactive" onclick="openFlow('seller')">
-      <div class="pathway-bg" style="background-image:url('./assets/img/path-sell.jpg')"></div>
+      <div class="pathway-bg" style="background-image:url('/.netlify/images?url=%2Fassets%2Fimg%2Fpath-sell.jpg&amp;w=1200&amp;q=72')"></div>
       <div class="pathway-content">
         <span class="kicker light">Selling with Will</span>
         <h3 class="serif">You need a strategy<br>to sell your house.</h3>
@@ -437,7 +480,7 @@
       </div>
     </button>
     <button class="pathway buy interactive" onclick="openFlow('buyer')">
-      <div class="pathway-bg" style="background-image:url('./assets/img/oyster-bay/07.jpg')"></div>
+      <div class="pathway-bg" style="background-image:url('/.netlify/images?url=%2Fassets%2Fimg%2Foyster-bay%2F07.jpg&amp;w=1200&amp;q=72')"></div>
       <div class="pathway-content">
         <span class="kicker light">Buying with Kelly</span>
         <h3 class="serif">Your coastal life<br>starts here.</h3>
@@ -483,19 +526,19 @@
     </div>
     <div class="areas-grid">
       <a class="area-tile interactive reveal" href="https://ameliaisland.heymannwilliams.com/search" target="_blank" rel="noopener">
-        <div class="area-bg" style="background-image:url('./assets/img/area-img-2931.jpg')"></div>
+        <div class="area-bg" style="background-image:url('/.netlify/images?url=%2Fassets%2Fimg%2Farea-img-2931.jpg&amp;w=900&amp;q=72')"></div>
         <div class="area-label"><h3 class="serif">Amelia Island</h3><span>Resort &amp; oceanfront living</span></div>
       </a>
       <a class="area-tile interactive reveal delay-100" href="https://ameliaisland.heymannwilliams.com/search" target="_blank" rel="noopener">
-        <div class="area-bg" style="background-image:url('./assets/img/area-amelia-ar-miles-stills-008a.jpg')"></div>
+        <div class="area-bg" style="background-image:url('/.netlify/images?url=%2Fassets%2Fimg%2Farea-amelia-ar-miles-stills-008a.jpg&amp;w=900&amp;q=72')"></div>
         <div class="area-label"><h3 class="serif">Fernandina Beach</h3><span>Historic charm, walkable downtown</span></div>
       </a>
       <a class="area-tile interactive reveal delay-200" href="https://ameliaisland.heymannwilliams.com/search" target="_blank" rel="noopener">
-        <div class="area-bg" style="background-image:url('./assets/img/area-getmedia-06.jpg')"></div>
+        <div class="area-bg" style="background-image:url('/.netlify/images?url=%2Fassets%2Fimg%2Farea-getmedia-06.jpg&amp;w=900&amp;q=72')"></div>
         <div class="area-label"><h3 class="serif">Yulee &amp; Wildlight</h3><span>New construction &amp; room to grow</span></div>
       </a>
       <a class="area-tile interactive reveal delay-300" href="https://ameliaisland.heymannwilliams.com/search" target="_blank" rel="noopener">
-        <div class="area-bg" style="background-image:url('./assets/img/uploads/area-img-2869.jpg')"></div>
+        <div class="area-bg" style="background-image:url('/.netlify/images?url=%2Fassets%2Fimg%2Fuploads%2Farea-img-2869.jpg&amp;w=900&amp;q=72')"></div>
         <div class="area-label"><h3 class="serif">Nassau County</h3><span>Marsh views &amp; quiet acreage</span></div>
       </a>
     </div>
