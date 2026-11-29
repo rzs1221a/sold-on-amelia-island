@@ -55,10 +55,11 @@
       return '/.netlify/images?url=' + encodeURIComponent(p) + '&w=' + w + '&q=' + (q || 72);
     };
     // Hero photos are background-size: cover across a full-height hero, so a
-    // portrait phone needs one ~1.5x the screen HEIGHT wide. DPR capped at 1.5:
-    // the scrim and slow drift hide anything sharper.
+    // portrait phone needs one ~1.5x the screen HEIGHT wide. Sized at 1x
+    // density: the scrim and slow drift hide anything sharper, and the
+    // mobile-only slides are ~1024px originals anyway (no point upscaling).
     window.HERO_W = (function () {
-      var need = Math.max(innerWidth, innerHeight * 1.5) * Math.min(window.devicePixelRatio || 1, 1.5);
+      var need = Math.max(innerWidth, innerHeight * 1.5);
       var steps = [960, 1280, 1600, 1920, 2560];
       for (var i = 0; i < steps.length; i++) if (steps[i] >= need) return steps[i];
       return 2560;
