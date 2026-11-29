@@ -284,11 +284,27 @@ function handleNewsletter(e) {
   const form = e.target;
   const btn = form.querySelector('button');
   const input = form.querySelector('input[type="email"]');
-  const body = new URLSearchParams({ 'form-name': 'newsletter', 'bot-field': '', email: input.value }).toString();
+  const honey = form.querySelector('[name="bot-field"]');
+  const email = input.value.trim();
+  if (!email) return false;
+  // Backup copy in Netlify Forms; the function below is what reaches Kelly.
+  const body = new URLSearchParams({ 'form-name': 'newsletter', 'bot-field': honey ? honey.value : '', email }).toString();
   fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }).catch(() => {});
-  btn.textContent = 'Welcome Aboard ⛵';
-  input.value = '';
-  setTimeout(() => (btn.textContent = 'Subscribe'), 3500);
+  btn.disabled = true;
+  btn.textContent = 'Signing you up…';
+  fetch('/api/newsletter', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, honeypot: honey ? honey.value : '', sourceUrl: location.href })
+  })
+    .then(r => r.json().then(j => ({ ok: r.ok && j.ok, j })))
+    .then(({ ok, j }) => {
+      if (!ok) throw new Error((j && j.error) || 'failed');
+      btn.textContent = 'Welcome Aboard ⛵';
+      input.value = '';
+    })
+    .catch(() => { btn.textContent = 'Try again'; })
+    .finally(() => setTimeout(() => { btn.textContent = 'Subscribe'; btn.disabled = false; }, 3500));
   return false;
 }
 

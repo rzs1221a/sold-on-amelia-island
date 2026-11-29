@@ -112,7 +112,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .preloader-wave .wave-sky { animation: waveDraw 1.6s var(--ease-ios) forwards .55s; }
 .preloader-sub { font-size: .65rem; letter-spacing: .4em; text-transform: uppercase; color: var(--ink-faint); }
 @keyframes waveDraw { to { stroke-dashoffset: 0; } }
-@keyframes preloaderIn { from { opacity: 0; transform: translateY(12px); } }
+/* No opacity fade on the wordmark: Google measures it as the page's largest
+   paint, and a fade from 0 pushed that measurement back by a full second. It
+   still rises into place; the tagline below keeps its fade. */
+@keyframes preloaderIn { from { transform: translateY(12px); } }
+.preloader-sub { animation: preloaderSubIn 1s var(--ease-ios); }
+@keyframes preloaderSubIn { from { opacity: 0; } }
 
 /* ---------- Scroll progress ---------- */
 #scroll-progress {
